@@ -16,7 +16,7 @@ namespace Diorama
     public class AppSettings : EditableItem
     {
         public const string AppName = "Diorama";
-        public const string BuildVersion = "v1.2.0";
+        public const string BuildVersion = "v1.2.0 · Editor v6.29 TEST";
 
         public static string AppString => $"{AppName} {BuildVersion}";
 
@@ -36,6 +36,9 @@ namespace Diorama
         [DisplayLabel("Extracted Files")]
         public bool UsingExtracted { get => !isArchive; set { Set(ref isArchive, !value); OnPropertyChanged(nameof(UsingArchives)); } }
 
+        public string Builder626 {get;set;}="";
+        public string Background626 {get;set;}="#333366";
+        public string Shared626 {get;set;}="";
         [DisplayLabel("Location")]
         [FSFolder]
         public string ProviderPath { get; set; }

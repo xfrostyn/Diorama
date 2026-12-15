@@ -21,15 +21,18 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
     <PackageReference Include="OpenTK" Version="4.9.4" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 
   <PropertyGroup>
-    <PublishProfile>DEBUG</PublishProfile>
+    
+    <AssemblyName>Diolcu</AssemblyName>
+    <RootNamespace>Diorama</RootNamespace>
   </PropertyGroup>
 
   <PropertyGroup>
     <BuildDate>$([System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm"))</BuildDate>
-    <PublishType>$(PublishProfile)</PublishType>
+    <PublishType>TEST</PublishType>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
@@ -46,10 +49,10 @@
   
   <ItemGroup>
     <Reference Include="BrickVault">
-      <HintPath>G:\BV\BrickVault\bin\x64\Lib\net10.0\BrickVault.dll</HintPath>
+      <HintPath>..\lib\BrickVault.dll</HintPath>
     </Reference>
     <Reference Include="Common">
-      <HintPath>..\..\Common\bin\Release\net10.0\Common.dll</HintPath>
+      <HintPath>..\lib\Common.dll</HintPath>
     </Reference>
   </ItemGroup>
 
@@ -137,4 +140,9 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="assets/default_cube.obj;assets/light626.obj;assets/circle626.obj;Rendering/Shaders/halo626.frag;Rendering/Shaders/gizEdge626.frag;Rendering/Shaders/builder625.vert;Rendering/Shaders/builder625.frag;Rendering/Shaders/editortransform.vert;Rendering/Shaders/editortransform.frag" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+  <ItemGroup><None Update="unwrap/UVAtlas68.exe;unwrap/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" /></ItemGroup>
+  <ItemGroup><None Update="DefaultRoom.dds" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

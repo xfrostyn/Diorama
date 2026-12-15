@@ -25,12 +25,31 @@
         <MenuItem Header="_File">
           <MenuItem Header="Open" Click="OpenFile_Click"/>
           <MenuItem Header="Open From Source Location" Click="OpenArchiveFile_Click"/>
+          <MenuItem x:Name="Materials626" Header="Materials and Cubemaps" Click="Materials611" InputGesture="Ctrl+M"/>
         </MenuItem>
-        <MenuItem Header="Toggle Camera Lighting" Click="CameraLightItem_Click" />
-        <MenuItem Header="Toggle Lightmaps" Click="LightmapItem_Click" />
-        <MenuItem Header="Toggle Shadow Impostors" Click="ShadowItem_Click" />
-        <MenuItem Header="Toggle Frustum Culling" Click="CullingItem_Click" />
+        <MenuItem Header="_Edit">
+          <MenuItem Header="Undo" InputGesture="Ctrl+Z" Click="UndoV6_Click" />
+          <MenuItem x:Name="Redo626" Header="Redo" InputGesture="Ctrl+Y" Click="RedoV6_Click" />
+        </MenuItem>
+        <MenuItem x:Name="CameraMenu67" Header="Camera lighting · 50%">
+          <MenuItem Header="25%" Tag="25" Click="Brightness67"/>
+          <MenuItem Header="50%" Tag="50" Click="Brightness67"/>
+          <MenuItem Header="75%" Tag="75" Click="Brightness67"/>
+          <MenuItem Header="100%" Tag="100" Click="Brightness67"/>
+          <MenuItem Header="125%" Tag="125" Click="Brightness67"/>
+          <MenuItem Header="150%" Tag="150" Click="Brightness67"/>
+        </MenuItem>
+        <MenuItem Header="Lightmaps" Click="LightmapItem_Click" />
+        <MenuItem Header="Shadow Impostors" Click="ShadowItem_Click" />
+        <MenuItem Header="Frustum Culling" Click="CullingItem_Click" />
         <MenuItem Header="Settings" Click="Settings_Click" />
+        <MenuItem Header="Search" Click="Search67" InputGesture="Ctrl+F"/>
+        <MenuItem Header="DNO">
+          <MenuItem Header="Open DNO…" Click="OpenDno623"/>
+          <MenuItem Header="Build DNO" Click="BuildDno621" ToolTip.Tip="Export all open scene geometry as static terrain collision"/>
+        </MenuItem>
+        <MenuItem Header="Gizmo" Click="Gixmo625"/>
+        <MenuItem Header="Find Selected Object" Click="Find67" InputGesture="Ctrl+Shift+F"/>
       </Menu>
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" x:Name="RenderOptionsItems">
@@ -73,7 +92,11 @@
                     Background="#444"
                     ResizeDirection="Columns"
                     HorizontalAlignment="Stretch"/>
-      <ContentControl x:Name="ViewportHost" Grid.Column="2" />
+      <Grid Grid.Column="2" ColumnDefinitions="*,Auto,Auto">
+        <ContentControl x:Name="ViewportHost" />
+        <Button x:Name="Arrow625" Grid.Column="1" Content="◀" IsVisible="False" VerticalAlignment="Center" Click="Fold625" ToolTip.Tip="Toggle Gizmo toolbox" />
+        <ContentControl Grid.Column="2" x:Name="Tools625" IsVisible="False" Width="337"/>
+      </Grid>
     
     </Grid>
   </Grid>

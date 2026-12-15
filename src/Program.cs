@@ -1,4 +1,4 @@
-﻿global using Common;
+global using Common;
 using Avalonia;
 using Avalonia.Controls.Documents;
 using Avalonia.OpenGL;
@@ -29,8 +29,25 @@ namespace Diorama
         // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
         // yet and stuff might break.
         [STAThread]
-        public static void Main(string[] args) => BuildAvaloniaApp()
-            .StartWithClassicDesktopLifetime(args);
+        public static void Main(string[] args)
+        {
+            // Keep the diagnostic reference window from the original working tool.
+            if (System.Environment.GetEnvironmentVariable("DIORAMA_REFERENCE_TRACE") != "0")
+            {
+                try
+                {
+                    AllocConsole();
+                    var output = new System.IO.StreamWriter(System.Console.OpenStandardOutput()) { AutoFlush = true };
+                    System.Console.SetOut(output);
+                    System.Console.SetError(output);
+                    System.Console.WriteLine("Diorama Editor v6.29 TEST | "+Environment.ProcessPath);
+                }
+                catch (System.Exception) { /* GUI still launches without a console */ }
+            }
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool AllocConsole();
 
         // Avalonia configuration, don't remove; also used by visual designer.
         public static AppBuilder BuildAvaloniaApp()
