@@ -1,0 +1,64 @@
+Headless Avalonia and OpenGL checks on SUPER_CITY_DX11.GHG, 19 December 2026
+AS OK upload/CHASE_CRASHINGTHEPARTY.AS 2981 fields, Action
+AS OK upload/COP2_POLICESTATION_INTRO.AS 11 fields, Skeleton Name
+AS OK upload/PARTYCHEF_MEETCHAN.AS 1694 fields, Action
+AS OK upload/MISSIONCONTROLLER_SAVETHECITY.AS 110 fields, Action
+AS OK upload/MINER12_THEMINE_INTRO.AS 803 fields, Action
+AS OK upload/BOXER_05_01.AS 308 fields, Action
+AS OK upload/FACE_COLLECT_BANDIT_DEFAULT.AS 11 fields, Skeleton Name
+PAK PASS upload/PERSONA_BASIC_ASTRONAUT_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_VINNIEGANG_01_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_REXFURY_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_ROBBER_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_CHANCHUANG_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_CHIEFDUNBY_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_PEDESTRIANFEMALE_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_CHANGOON_01_AN4_DX11.PAK
+PAK PASS upload/ABILITY_ARREST_AN4_DX11.PAK
+PAK PASS upload/PERSONA_BASIC_CHASEMCCANE_AN4_DX11.PAK
+NEW ACTION OK upload/CHASE_CRASHINGTHEPARTY.AS
+NEW ACTION OK upload/COP2_POLICESTATION_INTRO.AS
+NEW ACTION OK upload/PARTYCHEF_MEETCHAN.AS
+NEW ACTION OK upload/MISSIONCONTROLLER_SAVETHECITY.AS
+NEW ACTION OK upload/MINER12_THEMINE_INTRO.AS
+NEW ACTION OK upload/BOXER_05_01.AS
+NEW ACTION OK upload/FACE_COLLECT_BANDIT_DEFAULT.AS
+98/98 clips, 8530 poses
+Background PASS NoError
+0 73332 NoError
+1 78096 NoError
+5 66927 NoError
+9 54369 NoError
+13 66438 NoError
+17 69663 NoError
+21 65209 NoError
+25 67182 NoError
+ARREST CUFFING 30 frames. Max limb length error 0.00051, largest step 0.0985, feet 0.0097 to 0.0161
+ARREST CUFFING2 30 frames. Max limb length error 0.00042, largest step 0.1612, feet 0.0106 to 0.1700
+ARREST CUFFING_BEHIND1 30 frames. Max limb length error 0.00042, largest step 0.1446, feet 0.0098 to 0.1699
+ARREST CUFFING_BEHIND2 30 frames. Max limb length error 0.00042, largest step 0.1641, feet 0.0145 to 0.0752
+ARREST CUFFING_LEFT 30 frames. Max limb length error 0.00042, largest step 0.1374, feet 0.0079 to 0.0168
+ARREST CUFFING3 30 frames. Max limb length error 0.00042, largest step 0.1255, feet 0.0120 to 0.2194
+Initial False
+GHG True SUPER_CITY_DX11.GHG
+Camera PASS initial 1.5 up 1.875 down 1.5 wheel +60 +60 -120 and Shift
+Selected DNO PASS 2/3 objects, 1145 faces, 578 vertices at X=10 and 20 only. Menu visibility and deselection PASS
+Action groups 32, fields 99, current Action   ·   CRASHINGTHEPARTY_20_B_2_CHASEMCCAIN
+Play Pause 12 moved=True
+Scrub Play 13
+CPD PASS AS Face, Hat joint, animated position
+Move drag PASS (0.03145615, 0, 0)
+Standalone load and edited AN4 reopen PASS
+Rotate scale, independent duplicate and exact project reopen PASS
+Undo PASS
+CPD PASS manual selection, external folder, cancel, repick, mismatch and invalid
+Switch files, draft restore and native Save buttons PASS
+Switch GHG with unsaved edit PASS
+Settings image control PASS
+Embedded DNO and separate viewer PASS 1 shapes
+GSC False cleared=True
+Gizmo PASS three options, native blank, Builder switch, placed object and exact level copy
+Builder PASS settings
+Builder PASS menu
+Builder PASS browse
+Builder PASS restart
