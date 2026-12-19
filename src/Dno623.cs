@@ -14,17 +14,34 @@ namespace Diorama;
 
 public partial class MainWindow
 {
+    public void Embed634(Dno623 data){
+        session633?.Hide();
+        var wrap=new DockPanel();
+        var close=new Button{Content="Close DNO   ×    "+data.Name,Margin=new Thickness(8,4)};
+        close.Click+=(_,_)=>Clear634();
+        DockPanel.SetDock(close,Dock.Top);wrap.Children.Add(close);
+        wrap.Children.Add(CollisionWindow623.Build634(data));
+        Scene634.IsVisible=false;Collision634.Content=wrap;Collision634.IsVisible=true;
+    }
     async void OpenDno623(object? sender,Avalonia.Interactivity.RoutedEventArgs e){
         var files=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions{
             Title="Open DNO collision",AllowMultiple=false,FileTypeFilter=[new FilePickerFileType("DNO collision"){Patterns=["*.DNO"]}]});
-        if(files.FirstOrDefault()?.TryGetLocalPath() is string path)LoadLocal623(path);
+        if(files.FirstOrDefault()?.TryGetLocalPath() is string path)LoadLocal623(path,true);
     }
-    async void LoadLocal623(string path){
+    int load634;
+    void Clear634(){
+        load634++;Collision634.Content=null;Collision634.IsVisible=false;Scene634.IsVisible=true;
+    }
+    async void LoadLocal623(string path,bool separate=false){
+        if(!separate)Clear634();
+        int request=load634;
         if(Path.GetExtension(path).Equals(".giz",StringComparison.OrdinalIgnoreCase)){await Start625(path);return;}
         if(!Path.GetExtension(path).Equals(".dno",StringComparison.OrdinalIgnoreCase)){MainViewport.LoadScene(path);return;}
         try{
             var data=await Task.Run(()=>Dno623.Read(path));
-            if(IsVisible)new CollisionWindow623(data).Show(this);
+            if(!IsVisible)return;
+            if(separate)new CollisionWindow623(data).Show(this);
+            else if(request==load634)Embed634(data);
         }catch(Exception ex){sceneController.ShowMessageDialog("Could not open DNO",[ex.Message]);}
     }
 }
@@ -89,8 +106,10 @@ public class CollisionWindow623:Window
     public CollisionWindow623(Dno623 data){
         Title="Diorama  •  "+data.Name+"  •  Collision viewer (read-only)";
         Width=1040;Height=720;MinWidth=670;MinHeight=400;
+        Content=Build634(data);
+    }
+    public static Control Build634(Dno623 data){
         var root=new DockPanel();
-        Content=root;
         var bar=new StackPanel{Orientation=Orientation.Horizontal,Spacing=12,Margin=new Thickness(12,8)};
         DockPanel.SetDock(bar,Dock.Top);root.Children.Add(bar);
         var footer=new TextBlock{Margin=new Thickness(14,8),TextWrapping=TextWrapping.Wrap};
@@ -99,7 +118,7 @@ public class CollisionWindow623:Window
             bar.Children.Add(new TextBlock{Text="DNO v20   /   No supported collision mesh found"});
             root.Children.Add(new ScrollViewer{Content=new TextBlock{Margin=new Thickness(16),Text=string.Join("\n",data.Names)}});
             footer.Text=$"{data.Names.Length} resource names. This file may contain only metadata or a different shape type.";
-            return;
+            return root;
         }
         var view=new CollisionView623();
         var pick=new ComboBox{Width=180,ItemsSource=new[]{"All shapes"}.Concat(data.Shapes.Select((s,i)=>$"Shape {i+1}  ·  {s.Faces.Length/4:N0} faces")).ToArray()};
@@ -118,7 +137,7 @@ public class CollisionWindow623:Window
         fit.Click+=(_,_)=>view.Fit();
         top.Click+=(_,_)=>view.Fit(0,MathF.PI/2);
         front.Click+=(_,_)=>view.Fit(0,0);
-        pick.SelectedIndex=0;
+        pick.SelectedIndex=0;return root;
     }
 }
 

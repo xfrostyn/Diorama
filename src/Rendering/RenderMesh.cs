@@ -43,7 +43,7 @@ namespace Diorama.Rendering
 
         private bool IsNormalized(VertexDefinitionStorageEnum type) => type == VertexDefinitionStorageEnum.vec4mini || type == VertexDefinitionStorageEnum.color4char;
 
-        public RenderMesh(RenderVertexBuffer[] vBuffers, RenderIndicesBuffer iBuffer)
+        public RenderMesh(RenderVertexBuffer[] vBuffers, RenderIndicesBuffer iBuffer, NuRenderMesh? native=null)
         {
             VAO = GL.GenVertexArray();
 
@@ -53,8 +53,11 @@ namespace Diorama.Rendering
 
             VertexBuffers = vBuffers;
 
-            foreach (var vb in vBuffers)
+            for(int slot=0;slot<vBuffers.Length;slot++)
             {
+                var vb=vBuffers[slot];
+                int start=native?.VertexBufferOffsets?[slot]??0;
+                if(start!=0)native!.ByteStart630(native.VertexBuffers[slot]);
                 vb.Use();
 
                 Debug.Assert(vb.HasFinalised);
@@ -70,7 +73,7 @@ namespace Diorama.Rendering
                         GetType(def.Type),
                         IsNormalized(def.Type),
                         vb.Stride,
-                        def.Offset);
+                        checked(start+def.Offset));
 
                     GL.EnableVertexAttribArray(location);
                 }

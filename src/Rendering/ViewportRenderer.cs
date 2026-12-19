@@ -1,4 +1,4 @@
-﻿using Diorama.Core.Filetypes.GSC;
+using Diorama.Core.Filetypes.GSC;
 using Diorama.Core.Filetypes.GSC.Components;
 using Diorama.Core.Filetypes.TEXTURES;
 using Diorama.Editor;
@@ -23,11 +23,12 @@ namespace Diorama.Rendering
 {
     public class ViewportRenderer : IRenderer
     {
+        readonly Backdrop635 backdrop=new();
         public bool ContinuousRendering => true;
 
         public SceneController Controller;
 
-        public Shader blendShader;
+        public Shader blendShader; Shader? halo626;
 
         public Shader gizmoShader;
 
@@ -83,9 +84,12 @@ namespace Diorama.Rendering
 
             GL.Viewport(0, 0, surface.Host.Width, surface.Host.Height);
 
-            GL.ClearColor(0.2f, 0.2f, 0.4f, 1f);
+            if(Avalonia.Media.Color.TryParse(AppSettings.Settings?.Background626??"#333366",out var bg))GL.ClearColor(bg.R/255f,bg.G/255f,bg.B/255f,1f);
+            else GL.ClearColor(.2f,.2f,.4f,1f);
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+            backdrop.Draw(AppSettings.Settings?.BackgroundImage635??"",Width,Height,bg);
 
+            GL.Enable(EnableCap.TextureCubeMapSeamless);
             GL.Enable(EnableCap.DepthTest);
 
             Render(Controller.Scenes.ToList(), Controller.Camera);
@@ -111,7 +115,12 @@ namespace Diorama.Rendering
 
             foreach (var ctx in ctxs)
             {
-                if (ctx.HasSelectedObject)
+                if(Controller.Targets66.Length>0){
+                    maskShader.SetMatrix4("view",ctx.View);
+                    foreach(var g in Controller.Targets66)
+                        if(g.Parent.SceneOwner==ctx.Scene && g.IsVisible && g.Parent.Parent?.IsActive!=false)g.Draw(maskShader,ctx);
+                }
+                else if (!Controller.Builder.Show && ctx.HasSelectedObject)
                 {
                     maskShader.SetMatrix4("view", ctx.View);
 
@@ -168,6 +177,7 @@ namespace Diorama.Rendering
             blendShader.SetMatrix4("projection", camera.Projection);
             gizmoShader.SetMatrix4("projection", camera.Projection);
             blendShader.SetBool("lightingEnabled", ViewportNewControl.UseCameraLight);
+            blendShader.SetFloat("cameraLightBrightnessV6", ViewportNewControl.CameraBrightnessV6);
 
             blendShader.SetBool("debug_color0", RenderOptions.Color0);
             blendShader.SetBool("debug_color0r", RenderOptions.Color0R);
@@ -191,9 +201,14 @@ namespace Diorama.Rendering
             var cameraPos = camera.Position;
             var cameraVM = camera.GetViewMatrix();
 
+            GL.Enable(EnableCap.Blend);
+            GL.BlendEquation(BlendEquationMode.FuncAdd);
+            GL.BlendFunc(BlendingFactor.SrcAlpha,BlendingFactor.OneMinusSrcAlpha);
+            GL.DepthMask(true);
             foreach (var scene in scenes)
             {
                 var ctx = new RenderContext(scene, camera, cameraPos, cameraVM, blendShader, debugRenderer, Controller.SelectedSceneObject);
+                ctx.Lamps626=scene.Objects.OfType<EditorSceneObject>().Where(o=>o.IsActive&&o.Name?.StartsWith("Light626_",StringComparison.Ordinal)==true).SelectMany(o=>Copy66.Parts(o)).Where(p=>p.IsVisible).Take(32).Select(p=>p.Position).ToArray();
                 debugRenderer.Reset(scene, camera);
                 ctx.Use();
 
@@ -219,7 +234,7 @@ namespace Diorama.Rendering
 
                 foreach (EditorGeometryObject obj in ctx.Transparent)
                 {
-                    SetBlendMode(obj.Material.BlendMode);
+                    SetBlendMode(obj.Blend627);
                     obj.Draw(ctx.Shader);
                     if (obj == Controller.SelectedHierarchyObject)
                         ctx.HasSelectedObject = true;
@@ -230,6 +245,17 @@ namespace Diorama.Rendering
             GL.DepthMask(true);
             GL.Disable(EnableCap.Blend);
 
+            foreach(var ctx in ctxs)foreach(var lamp in ctx.Lamps626){
+                var v=new Vector4(lamp,1)*ctx.View*camera.Projection;
+                if(v.W<=0)continue;
+                var ndc=v.Xyz/v.W;
+                if(Math.Abs(ndc.Z)>1)continue;
+                halo626??=new Shader("outlineShader.vert","halo626.frag");
+                halo626.SetVector4("point626",new Vector4((ndc.X+1)*Width/2,(ndc.Y+1)*Height/2,ndc.Z*.5f+.5f,Math.Clamp(Height*.53f/v.W,8,200)));
+                GL.Enable(EnableCap.Blend);GL.BlendFunc(BlendingFactor.One,BlendingFactor.One);
+                GL.DepthMask(false);MeshFactory.GetFullscreenQuad().Draw();GL.DepthMask(true);GL.Disable(EnableCap.Blend);GL.BlendFunc(BlendingFactor.SrcAlpha,BlendingFactor.OneMinusSrcAlpha);
+            }
+            Controller.Builder.Draw(camera);
             GL.Clear(ClearBufferMask.DepthBufferBit);
 
             gizmoShader.SetVector4("Color", new Vector4(0.3f, 0.3f, 1, 1));
@@ -246,13 +272,15 @@ namespace Diorama.Rendering
                 }
             }
 
-            if (Controller.SelectedHierarchyObject != null)
+            if (!Controller.Builder.Show && Controller.SelectedHierarchyObject != null)
             {
                 RenderSelectionMask(camera, ctxs);
 
                 RenderSelectionOutline(Width, Height);
             }
 
+
+            if(!Controller.Builder.Show)Controller.TransformGizmo.Draw();
             picker.Execute(camera, ctxs);
 
             GL.BindVertexArray(0);
@@ -347,6 +375,10 @@ namespace Diorama.Rendering
                     GL.DepthMask(false);
                     break;
 
+                case EditorBlendMode.MaxColour:
+                case EditorBlendMode.AddRGBSrcAlpha:
+                case EditorBlendMode.AddRGBDstAlpha:
+                case EditorBlendMode.AddRGBA:
                 case EditorBlendMode.Additive:
                     GL.Enable(EnableCap.Blend);
 
@@ -370,9 +402,10 @@ namespace Diorama.Rendering
 
                     break;
                 default:
-
-                    GL.Disable(EnableCap.Blend);
-                    GL.DepthMask(true);
+                    GL.Enable(EnableCap.Blend);
+                    GL.BlendEquation(BlendEquationMode.FuncAdd);
+                    GL.BlendFunc(BlendingFactor.SrcAlpha,BlendingFactor.OneMinusSrcAlpha);
+                    GL.DepthMask(false);
                     break;
             }
         }
@@ -385,6 +418,7 @@ namespace Diorama.Rendering
         public void Deinitialize()
         {
             blendShader.Dispose();
+            backdrop.Dispose();
         }
     }
 }

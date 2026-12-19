@@ -31,8 +31,8 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <BuildDate>$([System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm"))</BuildDate>
-    <PublishType>TEST</PublishType>
+    <BuildDate>19-12-26</BuildDate>
+    <PublishType>DEV</PublishType>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
@@ -132,10 +132,10 @@
     <None Update="src\Rendering\Shaders\pickshader.frag">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="src\Rendering\Shaders\shader.frag">
+    <None Update="Rendering\Shaders\shader.frag">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="src\Rendering\Shaders\shader.vert">
+    <None Update="Rendering\Shaders\shader.vert">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -145,4 +145,6 @@
   </ItemGroup>
   <ItemGroup><None Update="unwrap/UVAtlas68.exe;unwrap/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" /></ItemGroup>
   <ItemGroup><None Update="DefaultRoom.dds" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><Reference Include="Flux"><HintPath>../lib/Flux.dll</HintPath></Reference></ItemGroup>
+  <ItemGroup><None Update="Rendering/Shaders/backdrop635.frag" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" /></ItemGroup>
 </Project>

@@ -99,6 +99,8 @@ namespace Diorama.Rendering
         private void RenderLoop()
         {
             CreateContext(surfaces[0].Host);
+            // A file supplied at launch can be queued before the first paint.
+            Win32.wglMakeCurrent(surfaces[0].Host.Hdc, context);
 
             while (running)
             {

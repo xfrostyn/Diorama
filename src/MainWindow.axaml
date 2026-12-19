@@ -13,6 +13,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
     <Grid Grid.Row="0">
@@ -44,11 +45,17 @@
         <MenuItem Header="Frustum Culling" Click="CullingItem_Click" />
         <MenuItem Header="Settings" Click="Settings_Click" />
         <MenuItem Header="Search" Click="Search67" InputGesture="Ctrl+F"/>
+        <MenuItem x:Name="Anim633" Header="Animation" IsVisible="False" Click="Open633"/>
         <MenuItem Header="DNO">
           <MenuItem Header="Open DNO…" Click="OpenDno623"/>
           <MenuItem Header="Build DNO" Click="BuildDno621" ToolTip.Tip="Export all open scene geometry as static terrain collision"/>
         </MenuItem>
-        <MenuItem Header="Gizmo" Click="Gixmo625"/>
+        <MenuItem x:Name="SelectedDno636" IsVisible="False" Header="Build DNO from selected objects" Click="BuildSelected636"/>
+        <MenuItem Header="Gizmo" x:Name="Gizmo637">
+          <MenuItem Header="Open Gizmo" Click="Gixmo625"/>
+          <MenuItem Header="Build Gizmo" Click="BuildGizmo637"/>
+          <MenuItem Header="Change Builder Directory" x:Name="Directory637" Click="ChangeBuilder637"/>
+        </MenuItem>
         <MenuItem Header="Find Selected Object" Click="Find67" InputGesture="Ctrl+Shift+F"/>
       </Menu>
 
@@ -64,7 +71,7 @@
       </StackPanel>
     </Grid>
     
-    <Grid Grid.Row="1">
+    <Grid x:Name="Scene634" Grid.Row="1">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="3" />
@@ -96,8 +103,11 @@
         <ContentControl x:Name="ViewportHost" />
         <Button x:Name="Arrow625" Grid.Column="1" Content="◀" IsVisible="False" VerticalAlignment="Center" Click="Fold625" ToolTip.Tip="Toggle Gizmo toolbox" />
         <ContentControl Grid.Column="2" x:Name="Tools625" IsVisible="False" Width="337"/>
+        <ContentControl x:Name="Panel633" Grid.Column="2" IsVisible="False" Width="334"/> 
       </Grid>
     
     </Grid>
+    <ContentControl Grid.Row="1" x:Name="Collision634" IsVisible="False"/>
+    <ContentControl Grid.Row="2" x:Name="Time633" IsVisible="False"/>
   </Grid>
 </Window>

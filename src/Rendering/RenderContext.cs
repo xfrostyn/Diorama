@@ -35,8 +35,11 @@ namespace Diorama.Rendering
 
         public bool HasSelectedObject;
 
+        public Vector3[] Lamps626=[];
         public void Use()
         {
+            Shader.SetInt("lampCount626",Lamps626.Length);
+            for(int i=0;i<Lamps626.Length;i++)Shader.SetVector3($"lamps626[{i}]",Lamps626[i]);
             Shader.SetVector3("camera", CameraScenePosition);
             Shader.SetMatrix4("view", View);
         }

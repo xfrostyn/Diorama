@@ -40,7 +40,7 @@ namespace Diorama
                     var output = new System.IO.StreamWriter(System.Console.OpenStandardOutput()) { AutoFlush = true };
                     System.Console.SetOut(output);
                     System.Console.SetError(output);
-                    System.Console.WriteLine("Diorama Editor v6.29 TEST | "+Environment.ProcessPath);
+                    System.Console.WriteLine("Diorama-19-12-26-DEV | Editor v6.41 | "+Environment.ProcessPath);
                 }
                 catch (System.Exception) { /* GUI still launches without a console */ }
             }

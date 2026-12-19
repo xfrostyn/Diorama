@@ -1,4 +1,4 @@
-﻿#version 420 core
+#version 420 core
 
 
 in vec3 FragPos;
@@ -54,6 +54,18 @@ uniform vec2 lm_scale;
 uniform int lightmap_uvset;
 
 uniform bool lightingEnabled;
+uniform bool metal626;
+uniform int lampCount626;
+uniform vec3 lamps626[32];
+vec3 light626(){
+    float s=0.;
+    for(int i=0;i<lampCount626;i++){
+       vec3 d=FragPos-lamps626[i];
+       s+=max(0.,1.8/(.15+dot(d,d))-.05);
+    }
+    return vec3(1.,.81,.51)*s;
+}
+uniform float cameraLightBrightnessV6;
 
 uniform int alphaTestMode;
 uniform float alphaRef;
@@ -62,6 +74,9 @@ uniform bool glow;
 uniform float glowIntensity;
 
 uniform bool has_vertex_colors;
+uniform bool vertexPreview622;
+uniform float opacity624;
+uniform bool add627;
 
 uniform float PerLayerUVScale1;
 uniform float PerLayerUVScale2;
@@ -221,8 +236,23 @@ vec4 CompositeLayer(
     }
 }
 
+// Filter the reflected room independently of the plastic surface highlights.
+vec3 roomSample(samplerCube env, vec3 r, float blur)
+{
+    vec3 u = normalize(cross(abs(r.y) < .95 ? vec3(0,1,0) : vec3(1,0,0),r));
+    vec3 v = cross(r,u);
+    float lod = max(0.0, log2(float(textureSize(env,0).x) * blur * .55));
+    vec3 sum = textureLod(env,r,lod).rgb * 4.0;
+    for(int i=0;i<8;i++){
+        float a = float(i)*0.78539816;
+        sum += textureLod(env,r+blur*(u*cos(a)+v*sin(a)),lod).rgb;
+    }
+    return sum / 12.0;
+}
+
 void main()
 {
+
     vec4 surfaceSample = vec4(0.5, 0.5, 0.0, 1.0);
     vec4 specularSample = vec4(1.0);
     
@@ -272,11 +302,11 @@ void main()
     float NdotL = max(dot(normal, lightDir), 0.0);
 
     //const float ambientStrength = 0.35;
-    const float directStrength = 0.65;
+    const float directStrength = 0.48;
 
     float hemi = normal.y * 0.5 + 0.5;
 
-    float ambientStrength = mix(0.20, 0.40, hemi);
+    float ambientStrength = mix(0.13, 0.26, hemi);
 
     float lit = ambientStrength + directStrength * NdotL;
 
@@ -293,11 +323,15 @@ void main()
     diffuse1uv += layer1texanim;
     diffuse2uv += layer2texanim;
 
-    vec4 diffuse0 = texture(diffuse0tex, diffuse0uv) * diffuse0_color;
+    vec4 raw626=texture(diffuse0tex,diffuse0uv);
+    if(raw626.a<=.004)discard;
+    if(add627 && max(max(raw626.r,raw626.g),raw626.b)<.008)discard;
+    if(vertexPreview622){FragColor=vec4(outColor.bgr,opacity624);return;}
+    vec4 diffuse0=raw626*diffuse0_color;
     vec4 diffuse1 = texture(diffuse1tex, diffuse1uv) * diffuse1_color;
     vec4 diffuse2 = texture(diffuse2tex, diffuse2uv) * diffuse2_color;
 
-    switch (alphaTestMode)
+    if(opacity624 >= 1.0) switch (alphaTestMode)
     {
         case 2: // LESS
             if (diffuse0.a < alphaRef)
@@ -332,18 +366,29 @@ void main()
 
     vec3 bakedLighting = mix(lm1, lm0, directionalFactor);
 
+    // In preview mode, some models have no usable baked lightmap. Two
+    // unbound/black lightmaps should not turn a textured material black.
+    if (dot(lm0 + lm1, vec3(1.0)) < 0.00001)
+        bakedLighting = vec3(1.0);
+
     vec3 layerWeights = numAlphaLayers > 0
         ? outColor2.bgr
         : vec3(1.0);
     
     vec4 composite = vec4(0.0);
 
-    composite = CompositeLayer(
-        composite,
-        diffuse0,
-        1.0,
-        layer1blendmode
-    );
+    // Diorama LCU preview fix: a 0/unknown base mode must not leave the
+    // accumulator transparent black. Use the actual sampled NXG diffuse texture.
+    if (layer1blendmode == 0)
+        composite = diffuse0;
+    else
+        composite = CompositeLayer(
+            composite, diffuse0, 1.0, layer1blendmode);
+
+    // If the base blend mode isn't supported by Diorama, prefer the
+    // bound diffuse texture instead of showing an empty black surface.
+    if (composite.a <= 0.00001 && diffuse0.a > 0.00001)
+        composite = diffuse0;
 
     // Layer 0 starts the accumulator.
     //vec4 composite = vec4(
@@ -368,15 +413,16 @@ void main()
     );
 
     vec3 albedo = composite.rgb;
-    float albedoAlpha = composite.a;
+    float albedoAlpha=raw626.a*opacity624;
+    if(add627){FragColor=vec4(raw626.rgb*diffuse0_color.rgb,albedoAlpha);return;}
 
     vec3 vertexColor = has_vertex_colors ? outColor.bgr : vec3(1.0);
 
-    if (!lightingEnabled || lightingmodel == 0)
+    if ((!lightingEnabled || lightingmodel == 0)&&!metal626)
     {
         vec3 unlitColor = albedo * vertexColor;
 
-        FragColor = vec4(unlitColor, albedoAlpha);
+        FragColor = vec4(unlitColor * 0.86+light626()*(.23+albedo), albedoAlpha);
 
         return;
     }
@@ -501,30 +547,26 @@ void main()
     if (debug_showSpecular)
         color.rgb += specular;
 
-    vec3 environment = vec3(1.0);
     if ((use_scene_envmap || use_custom_envmap) && debug_showEnvMap)
     {
-        vec3 reflectionDir = reflect(-viewDir, normal);
-        if (use_scene_envmap) 
-        {
-            environment = texture(scene_envmap_tex, reflectionDir).rgb;
+        // Use the unperturbed surface for sidedness. A negative cosine is
+        // an interior view, not a grazing angle on the outside.
+        float facing = dot(normalize(Normal),viewDir);
+        float outside = smoothstep(-0.08,0.08,facing);
+        vec3 r = reflect(-viewDir,normal);
+        float blur = metal626?.017:mix(.037,.072,clamp(roughness,0.0,1.0));
+        vec3 room = use_scene_envmap ? roomSample(scene_envmap_tex,r,blur)
+                                     : roomSample(custom_envmap_tex,r,blur);
+        float edge = pow(1.0-clamp(abs(dot(normal,viewDir)),0.0,1.0),3.0);
+        vec3 coat = mix(vec3(.29),vec3(.81),edge);
+        vec3 response = max(coat,clamp(F0,0.0,1.0));
+        vec3 reflected = room * response * (1.0+1.85*room);
+        if(debug_showSpecular){
+            vec3 key = normalize(viewDir + vec3(-.80,.27,.12));
+            float glint = pow(clamp(dot(normal,normalize(viewDir+key)),0.0,1.0),165.0);
+            reflected += vec3(.78) * glint;
         }
-        else
-        {
-            environment = texture(custom_envmap_tex, reflectionDir).rgb;
-        }
-
-        float envFresnel =
-            pow(1.0 - NdotV, 5.0);
-
-        vec3 envF =
-            F0 + (vec3(1.0) - F0) * envFresnel;
-
-        vec3 environmentSpecular =
-            environment * envF;
-
-
-        color.rgb += environmentSpecular;
+        color.rgb += reflected * outside * (metal626 ? 2.25*mix(vec3(1.),albedo,.36):vec3(1.));
     }
 
     float glowAmount = glow ? glowIntensity : 0.0;
@@ -536,7 +578,11 @@ void main()
 
     color.rgb += rim * 1.5 * glowAmount;
 
+    color.rgb+=light626()*(.23+albedo);
     color.a = albedoAlpha;
+
+    color.rgb *= 0.86;
+    color.rgb *= clamp(cameraLightBrightnessV6, 0.2, 2.0);
 
     FragColor = color;
 

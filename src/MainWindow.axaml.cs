@@ -35,6 +35,7 @@ namespace Diorama
 
             var viewportRenderer = new ViewportRenderer();
             sceneController = new SceneController(viewportRenderer, this);
+            Init633();
             sceneController.WatchMenu69(this);
             viewportRenderer.Controller = sceneController;
 
@@ -71,8 +72,9 @@ namespace Diorama
             //Geometry = new InspectorPanel(sceneController);
             //GeometryHost.Content = Geometry;
 
-            Title = $"Diorama - {AppSettings.BuildVersion} [{AppSettings.BuildType}] ({AppSettings.BuildDate})";
+            Title = $"Diorama-{AppSettings.BuildDate}-{AppSettings.BuildType} · {AppSettings.BuildVersion}";
 
+            Install636();
             string[] args = Environment.GetCommandLineArgs();
             if (args.Length > 1)
             {
@@ -132,7 +134,9 @@ namespace Diorama
         {
             SettingsWindow settings = new SettingsWindow();
 
+            string before=AppSettings.Settings.Builder626;
             await settings.ShowDialog(this);
+            if(before!=AppSettings.Settings.Builder626)await RefreshBuilder638();
         }
 
         private void OpenFile_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -238,11 +242,17 @@ namespace Diorama
 
         protected override async void OnKeyDown(KeyEventArgs e)
         {
-            base.OnKeyDown(e);if(e.Handled||sceneController.Builder.Show && e.Key is Key.Z or Key.Y)return;
+            base.OnKeyDown(e);if(e.Source is TextBox || (e.Source is Control text633 && text633.FindAncestorOfType<TextBox>()!=null))return;
+            if(e.Handled||sceneController.Builder.Show && e.Key is Key.Z or Key.Y)return;
 
             if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.Z)
             {
-                sceneController.UndoV6(); e.Handled = true; return;
+                if(session633?.IsEditing==true)session633.Undo634();
+                else sceneController.UndoV6();
+                e.Handled=true;return;
+            }
+            if(session633?.Active==true && e.KeyModifiers==KeyModifiers.Control && e.Key==Key.S){
+                e.Handled=true;session633.NativeSave635();return;
             }
             if ((e.KeyModifiers == KeyModifiers.Control && e.Key == Key.Y) ||
                 (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.Z))

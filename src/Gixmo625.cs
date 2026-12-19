@@ -24,40 +24,17 @@ public partial class MainWindow {
     bool opening625;
     async void Gixmo625(object? sender,RoutedEventArgs e)=>await Start625(null);
     void Fold625(object? sender,RoutedEventArgs e){
+        if(session633!=null && Time633.Content!=null && session633.Active){Panel633.IsVisible=!Panel633.IsVisible; Arrow625.Content=Panel633.IsVisible?"▶":"◀";return;}
         Tools625.IsVisible=!Tools625.IsVisible;
         Arrow625.Content=Tools625.IsVisible?"▶":"◀";
     }
-    async Task Start625(string? path){
-        if(opening625)return;
-        opening625=true;
-        try{
-            if(toolbox==null){
-                string? root=AppSettings.Settings?.Builder626;
-                if(string.IsNullOrWhiteSpace(root)){
-                var selection=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions{
-                    Title="Please Locate Your Builder Folder In LEVELS",AllowMultiple=false});
-                root=selection.FirstOrDefault()?.TryGetLocalPath();
-                if(root==null)return;}
-                if(!Directory.Exists(root))throw new Exception("Change your Builder folder in Settings.");
-                var old=Title;
-                Catalog625 index;
-                try{Title="Indexing Builder GSC strings…";index=await Task.Run(()=>Catalog625.Scan(root));}
-                finally{Title=old;}
-                if(AppSettings.Settings!=null&&AppSettings.Settings.Builder626!=root){AppSettings.Settings.Builder626=root;AppSettings.Settings.Save();}
-                toolbox=new Toolbox625(this,MainViewport,sceneController,index);
-                Tools625.Content=toolbox;
-            }
-            Tools625.IsVisible=Arrow625.IsVisible=true;Arrow625.Content="▶";
-            await toolbox.LoadLevel(path);
-        }catch(Exception ex){sceneController.ShowMessageDialog("Gizmo",[ex.Message]);}
-        finally{opening625=false;}
-    }
+
 }
 public sealed partial class Toolbox625:Grid {
     readonly Window owner;
     readonly Control viewport;
     readonly SceneController sc;
-    readonly Catalog625 catalog;
+    Catalog625 catalog;
     readonly ComboBox category=new(){HorizontalAlignment=HorizontalAlignment.Stretch,MaxDropDownHeight=400};
     readonly TextBox search=new(){Watermark="Search all names or GSCs"};
     readonly TextBox[] coords627=Enumerable.Range(0,3).Select(i=>new TextBox{Width=69,Padding=new Thickness(3),Watermark="XYZ"[i].ToString(),MinWidth=0}).ToArray();
@@ -153,10 +130,7 @@ public sealed partial class Toolbox625:Grid {
         overlay.Select626=i=>{placed.SelectedIndex=i;placed.ScrollIntoView(i);};
         overlay.Commit626=(i,pos)=>{if(!overlay.Show)return;MoveItem(i,pos);Refresh(i);};
         if(File.Exists(custom))extra=JsonSerializer.Deserialize<Dictionary<string,List<string>>>(File.ReadAllText(custom))??new();
-        foreach(var pair in extra)if(index.Files.TryGetValue(pair.Key,out var f))
-            foreach(var key in pair.Value)index.Tools.Add(new(pair.Key,key,f,null,[key]));
-        category.ItemsSource=new[]{"All Categories","All Objects","This level"}.Concat(index.Tools.Select(t=>t.Category).Concat(index.Files.Keys).Distinct().Order()).ToArray();
-        category.SelectedIndex=0;
+        Categories637();
         owner.Closing+=Closing;
     }
     bool quitting;
@@ -232,13 +206,13 @@ public sealed partial class Toolbox625:Grid {
             if(file==null)return;
             var next=Giz625.Open(file);
             if(dirty&&await Ask("Discard unsaved GIZ changes?","Discard",false)==null)return;
+            Activate637(next,file,active);
+        }catch(Exception ex){summary.Text=ex.Message;}
+    }
+    void Activate637(Giz625 next,string file,EditorScene? active){
             overlay.End626(true);generation++;CancelDrag();doc=next;level=active;path=file;dirty=false;history.Clear();resolved.Clear();local.Clear();pickups.Clear();pickupOffsets.Clear();
             overlay.Scene=level?.SceneTransform??OpenTK.Mathematics.Matrix4.CreateScale(1,1,-1);
-            foreach(var o in doc.Items.DistinctBy(o=>o.Key)){
-                var tool=catalog.Resolve(o);
-                local.Add(new("This level",o.Key,tool?.Source??file,o,tool?.Links??[]));
-                resolved[o.Key]=tool;
-            }
+            LocalTools637();
             int offset=8;
             foreach(var (kind,b) in doc.Blocks){
                 offset+=8+kind.Length;
@@ -255,7 +229,6 @@ public sealed partial class Toolbox625:Grid {
                 var middle=doc.Items.Aggregate(V.Zero,(sum,x)=>sum+x.Position)/doc.Items.Count;
                 Look(middle,Math.Max(2,doc.Items.Max(x=>(x.Position-middle).Length)*2.6f));
             }
-        }catch(Exception ex){summary.Text=ex.Message;}
     }
     void Pickups(byte[] b,int offset){
         if(b.Length<36||BitConverter.ToInt32(b)!=14)return;
@@ -311,6 +284,7 @@ public sealed partial class Toolbox625:Grid {
                     var scene=GScene.Parse(group.Key);
                     return pending.Select(t=>Builder625.Model(scene,t)).ToArray();
                 });
+                if(batch!=generation)return;
                 for(int i=0;i<pending.Length;i++)models[pending[i]]=result[i];
                 Publish();
             }catch(Exception ex){Console.WriteLine(group.Key+" preview: "+ex.Message);}
@@ -346,7 +320,7 @@ public sealed partial class Toolbox625:Grid {
                 SuggestedFileName=Path.GetFileNameWithoutExtension(path)+"_EDIT.GIZ",FileTypeChoices=[new FilePickerFileType("Gizmo level"){Patterns=["*.GIZ"]}]});
             if(file?.TryGetLocalPath() is not string dest)return;
             if(!dest.EndsWith(".giz",StringComparison.OrdinalIgnoreCase))throw new Exception("Choose a .GIZ filename.");
-            doc.Save(dest);path=dest;Local627(true);dirty=false;Refresh(placed.SelectedIndex);summary.Text="Saved and rechecked "+Path.GetFileName(dest);
+            Backups630.Keep(dest);doc.Save(dest);path=dest;Local627(true);dirty=false;Refresh(placed.SelectedIndex);summary.Text="Saved and rechecked "+Path.GetFileName(dest);
         }catch(Exception ex){summary.Text=ex.Message;}
     }
     Builder625.DragSurface? surface;

@@ -13,6 +13,12 @@ namespace Diorama.Rendering
     {
         public Camera Camera;
 
+        private int steps636;
+        private volatile float multiplier636=1f;
+        internal float Speed636(int steps){
+            steps636=Math.Clamp(steps636+steps,-13,16);
+            return multiplier636=MathF.Pow(1.25f,steps636);
+        }
         private const float BaseSpeed = 3.0f;
         private const float FastSpeed = 20.0f;
 
@@ -49,7 +55,7 @@ namespace Diorama.Rendering
             }
             else
             {
-                float speed = input.IsKeyDown(Key.LeftShift) ? FastSpeed : BaseSpeed;
+                float speed = (input.IsKeyDown(Key.LeftShift) ? FastSpeed : BaseSpeed)*multiplier636;
 
                 Vector3 front = Camera.GetFront();
 

@@ -16,7 +16,7 @@ namespace Diorama
     public class AppSettings : EditableItem
     {
         public const string AppName = "Diorama";
-        public const string BuildVersion = "v1.2.0 · Editor v6.29 TEST";
+        public const string BuildVersion = "v1.2.0 · Editor v6.41";
 
         public static string AppString => $"{AppName} {BuildVersion}";
 
@@ -26,7 +26,24 @@ namespace Diorama
 
         public string DatLocation = null;
 
-        private const string settingsFile = "settings.txt";
+        private static readonly string settingsFile = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Diorama", "settings.txt");
+        private static string LegacyFile => Path.Combine(AppContext.BaseDirectory,"settings.txt");
+
+        internal static void RememberBuilder(string root)
+        {
+            root = root.Trim().Trim('"');
+            if (root.Length != 0) {
+                if (!Directory.Exists(root)) throw new IOException("Choose an existing Builder folder.");
+                root = Path.GetFullPath(root);
+            }
+            // Browsing must not commit unrelated pending controls from Settings.
+            var saved = Load(false);
+            saved.Builder626 = root;
+            saved.WriteSettings();
+            Settings.Builder626 = root;
+        }
 
         private bool isArchive = true;
 
@@ -36,8 +53,10 @@ namespace Diorama
         [DisplayLabel("Extracted Files")]
         public bool UsingExtracted { get => !isArchive; set { Set(ref isArchive, !value); OnPropertyChanged(nameof(UsingArchives)); } }
 
+        public bool AutomaticBackups {get;set;}=true;
         public string Builder626 {get;set;}="";
         public string Background626 {get;set;}="#333366";
+        public string BackgroundImage635 {get;set;}="";
         public string Shared626 {get;set;}="";
         [DisplayLabel("Location")]
         [FSFolder]
@@ -80,42 +99,36 @@ namespace Diorama
 
         public void Save()
         {
-            if (DoNotSave) return;
-
-            var lines = new List<string>();
-
-            foreach (var prop in typeof(AppSettings).GetProperties())
-            {
-                if (prop.CanRead)
-                {
-                    var value = prop.GetValue(this)?.ToString() ?? string.Empty;
-                    lines.Add($"{prop.Name}={value}");
-                }
-            }
-
-            InitializeFileProvider();
-
-            File.WriteAllLines(settingsFile, lines);
+            var old=Load(false);
+            if (old.ProviderPath!=ProviderPath || old.UsingArchives!=UsingArchives)
+                InitializeFileProvider();
+            WriteSettings();
         }
 
-        private static bool DoNotSave = false;
-
-        public static AppSettings Load()
+        private void WriteSettings()
         {
-            DoNotSave = true;
+            var lines = typeof(AppSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
+                .Where(prop=>prop.CanRead && prop.CanWrite)
+                .Select(prop=>$"{prop.Name}={prop.GetValue(this)}");
+            Directory.CreateDirectory(Path.GetDirectoryName(settingsFile)!);
+            string temp=settingsFile+"."+Guid.NewGuid()+".tmp";
+            try {
+                File.WriteAllLines(temp,lines);
+                File.Move(temp,settingsFile,true);
+            } finally { if(File.Exists(temp)) File.Delete(temp); }
+        }
 
+        public static AppSettings Load() => Load(true);
+        private static AppSettings Load(bool initialise)
+        {
             var settings = new AppSettings();
-
-            if (!File.Exists(settingsFile))
-            {
-                DoNotSave = false;
-                return settings;
-            }
+            var source = File.Exists(settingsFile) ? settingsFile : LegacyFile;
+            if (!File.Exists(source)) return settings;
 
             bool inSection = false;
             string section = string.Empty;
 
-            foreach (var line in File.ReadAllLines(settingsFile))
+            foreach (var line in File.ReadAllLines(source))
             {
                 if (string.IsNullOrWhiteSpace(line))
                     continue;
@@ -147,7 +160,11 @@ namespace Diorama
                 }
             }
 
-            DoNotSave = false;
+            if(!initialise)return settings;
+            if(source!=settingsFile){
+                try{settings.WriteSettings();}
+                catch(Exception ex){Console.WriteLine("Could not migrate settings: "+ex.Message);}
+            }
 
             try
             {
