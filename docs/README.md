@@ -47,6 +47,7 @@ The tool is still under development, but it already has some features implemente
 ## Supported Games
 
 - LEGO Batman 3
+- LEGO Batman 2
 - LEGO Dimensions
 - LEGO Marvel's Avengers
 - LEGO Worlds
