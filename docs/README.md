@@ -48,6 +48,8 @@ The tool is still under development, but it already has some features implemente
 
 - LEGO Batman 3
 - LEGO Batman 2
+- LEGO Harry Potter Years 1 - 4
+- LEGO Star Wars: The Clone Wars
 - LEGO Dimensions
 - LEGO Marvel's Avengers
 - LEGO Worlds
